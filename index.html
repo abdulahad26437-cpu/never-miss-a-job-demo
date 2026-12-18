@@ -9,7 +9,7 @@
 <meta name="description" content="Missed-call text-back, instant enquiry replies, appointment reminders and review requests for plumbers, HVAC, dentists and salons. See it working on your phone.">
 <style>
   :root{
-    --ink:#0d1b2e; --ink2:#43536b; --ink3:#71809a;
+    --ink:#0d1b2e; --ink2:#43536b; --ink3:#55677f;
     --bg:#f4f7fb; --card:#ffffff; --line:#dde5f0;
     --blue:#0b63e5; --blue-d:#0a4fb8; --blue-soft:#e8f1fe;
     --teal:#0a9d8a; --teal-soft:#e2f5f1;
@@ -50,7 +50,7 @@
   .brandrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
   @media(max-width:560px){.brandrow{grid-template-columns:1fr}}
   .field label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
-  .field select,.field input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:15px;color:var(--ink);background:#fbfcfe;min-height:44px}
+  .field select,.field input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px;color:var(--ink);background:#fbfcfe;min-height:44px}
   .field select:focus,.field input:focus{outline:2px solid var(--blue);outline-offset:1px}
   .scenarios{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:560px){.scenarios{grid-template-columns:1fr}}
@@ -96,7 +96,7 @@
   .trylist{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:7px}
   .trylist li{background:var(--blue-soft);color:var(--blue-d);font-size:13px;font-weight:600;border-radius:8px;padding:6px 10px}
   .pfoot{background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:8px;align-items:center}
-  .pfoot input{flex:1;border:1px solid var(--line);background:#eef1f6;border-radius:999px;padding:10px 15px;font:inherit;font-size:14px;color:var(--ink);min-height:42px;min-width:0}
+  .pfoot input{flex:1;border:1px solid var(--line);background:#eef1f6;border-radius:999px;padding:10px 15px;font:inherit;font-size:16px;color:var(--ink);min-height:42px;min-width:0}
   .pfoot input:focus{outline:2px solid var(--blue);outline-offset:1px;background:#fff}
   .pfoot button{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:700;font-size:14px;cursor:pointer;min-height:42px}
   .pfoot button:hover{background:var(--blue-d)}
@@ -135,6 +135,7 @@
   .final p{max-width:600px;margin:0 auto 8px;font-size:16.5px}
   .final .how{color:#8fb0da;font-weight:700;font-size:15px}
   footer{color:var(--ink3);font-size:13.5px;padding:18px 0 34px;line-height:1.65}
+  button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -221,7 +222,7 @@
           <li>What work do you do?</li><li>I'm waiting, when will you come?</li>
           <li>Do you take card?</li><li>Are you insured?</li>
           <li>I need to reschedule</li><li>Can I talk to someone?</li>
-          <li>Book me in for tomorrow</li><li>What areas do you cover?</li>
+          <li>Book me in for tomorrow</li><li>What areas do you cover?</li><li>Which city are you in?</li><li>Are you a robot?</li><li>Do you work Sundays?</li><li>Free estimate?</li>
         </ul>
       </div>
     </div>
@@ -237,7 +238,7 @@
           <div class="chat" id="chat" aria-live="polite"></div>
           <div class="qchips" id="qchips" aria-label="Quick replies"></div>
           <form class="pfoot" id="chatForm">
-            <input id="chatInput" type="text" placeholder="Text like a customer…" autocomplete="off" maxlength="300" aria-label="Type a message like a customer">
+            <input id="chatInput" type="text" placeholder="Text like a customer…" autocomplete="off" maxlength="1000" aria-label="Type a message like a customer">
             <button type="submit">Send</button>
           </form>
         </div>
@@ -520,30 +521,54 @@
   /* ===== Full conversation engine (rule-based simulation of the delivered system) ===== */
   var EXTRA={
     plumbing:{hours:"Monday to Friday, 7:30am–5:30pm",area:"within about 25 miles",visit:"visit",
+      city:"Cleveland",region:"Cleveland and nearby suburbs",addressArea:"the West 25th Street area of Cleveland",
+      neighborhoods:"Lakewood, Parma, Euclid, Cleveland Heights and nearby areas",owner:"Mike",years:"14 years",
+      weekend:"Saturday mornings for booked jobs, and emergency call-outs on Sundays",sameDay:"often yes for leaks and blocked drains if you message before midday",
+      freeEstimate:"yes — estimates are free, and you get a firm price before any work starts",discount:"10% off labour for seniors and first-time customers this month",
+      parking:"you don't need to worry about parking for a home visit — just tell us where the van can pull up",languages:"English, and Spanish on request",
+      membership:"our Home Care plan — an annual plumbing check, priority booking and 10% off repairs",giftCards:"yes, gift cards are available for repairs and maintenance visits",
       services:[["leak repair","from $149"],["drain unblocking","from $99"],["water heater repair & replacement","replacements from $1,450"],["toilet & tap repairs","from $119"],["pipe repair & repiping","quoted on site"],["bathroom plumbing","quoted on site"]],
       payment:"card, cash or bank transfer — you only pay once the job is done and you're happy",
       warranty:"a 12-month workmanship guarantee on every job, plus the manufacturer's warranty on parts we fit",
       trust:"fully licensed and insured, and rated 4.9 stars from 300+ Google reviews"},
     hvac:{hours:"Monday to Friday, 8am–6pm",area:"within about 30 miles",visit:"visit",
+      city:"Columbus",region:"Columbus and nearby suburbs",addressArea:"the Dublin Road area of Columbus",
+      neighborhoods:"Dublin, Westerville, Grove City, Reynoldsburg and nearby areas",owner:"Dan",years:"11 years",
+      weekend:"Saturday for booked work, with emergency cover on Sundays",sameDay:"often yes for no-cooling and no-heat calls booked before midday",
+      freeEstimate:"yes — new-system estimates are free, and repair quotes are firm before work starts",discount:"$25 off a first tune-up, and seasonal offers on new systems",
+      parking:"for a home visit, just tell us where the van can park near the unit",languages:"English, and Spanish on request",
+      membership:"our Comfort Club — two tune-ups a year, priority booking and repair discounts",giftCards:"yes, gift cards can be used for tune-ups and repairs",
       services:[["AC repair","diagnostic from $129, waived if we do the repair"],["heating & furnace repair","from $149"],["seasonal tune-ups","from $89"],["new system installation","free on-site quote"],["thermostat fitting","from $119"],["duct cleaning","from $299"]],
       payment:"card, cash or bank transfer, with finance options on new systems",
       warranty:"a 2-year workmanship guarantee, plus up to 10 years parts warranty on new systems",
       trust:"fully licensed and insured, EPA-certified techs, rated 4.9 stars from 400+ Google reviews"},
     dental:{hours:"Monday to Friday, 8am–5pm",area:"patients from across the local area",visit:"appointment",
+      city:"Austin",region:"Austin and nearby suburbs",addressArea:"the South Lamar area of Austin",
+      neighborhoods:"South Austin, Round Rock, Cedar Park, Pflugerville and nearby areas",owner:"Dr. Patel",years:"9 years",
+      weekend:"Saturday mornings by appointment; Sundays closed except dental emergencies",sameDay:"we keep a few same-day slots for pain — message early and we'll check",
+      freeEstimate:"consultations for implants and cosmetic work are free; exam fees are confirmed before you book",discount:"new-patient exam and cleaning offers, plus whitening specials through the year",
+      parking:"free parking right outside the practice, including accessible bays",languages:"English and Spanish",
+      membership:"our Smile Plan for patients without insurance — check-ups, cleanings and treatment discounts included",giftCards:"yes, gift cards are available for cleanings and whitening",
       services:[["check-ups & exams","from $59"],["cleanings","from $89"],["fillings","from $149"],["crowns","from $899"],["teeth whitening","from $299"],["implants","free consultation"]],
       payment:"card and cash, and we work with most major insurance plans — we'll confirm your cover before treatment",
       warranty:"our work guaranteed — if a filling or crown we placed gives you trouble, we'll put it right",
       trust:"rated 4.9 stars from 500+ Google reviews, with gentle, judgement-free care"},
     salon:{hours:"Tuesday to Saturday, 9am–6pm",area:"clients from across the local area",visit:"appointment",
-      services:[["cut & finish","from $45"],["colour","from $95"],["balayage & highlights","from $140"],["beard trims","from $25"],["bridal & occasion hair","quoted at consultation"],["treatments","from $35"]],
+      city:"Manchester",region:"Manchester and nearby areas",addressArea:"the Northern Quarter in Manchester",
+      neighborhoods:"the city centre, Didsbury, Chorlton, Salford and nearby areas",owner:"Emma",years:"8 years",
+      weekend:"Saturdays are our busiest day and we're open; Sundays by appointment for occasions",sameDay:"sometimes — cancellations open up, so message and we'll check the book",
+      freeEstimate:"consultations are free — pop in or message a photo and we'll quote before you book",discount:"student discount on Tuesdays and first-visit offers on colour",
+      parking:"there's a car park two minutes away and on-street bays outside",languages:"English, and Urdu/Hindi on request",
+      membership:"our regulars' club — priority Saturday booking and birthday treats",giftCards:"yes, gift cards are available for any service",
+      services:[["cut & finish","from £45"],["colour","from £95"],["balayage & highlights","from £140"],["beard trims","from £25"],["bridal & occasion hair","quoted at consultation"],["treatments","from £35"]],
       payment:"card or cash — no deposit needed for standard appointments",
       warranty:"a free adjustment within 7 days if your cut or colour isn't quite right",
       trust:"rated 4.9 stars from 600+ Google reviews, with senior stylists on every chair"}
   };
   function extra(){return EXTRA[typeSel.value]||EXTRA.plumbing;}
-  var DEFAULT_CHIPS=["Book a visit","Get a price","What services do you offer?","Opening hours","Emergency"];
+  var DEFAULT_CHIPS=["Book a visit","Get a price","What services do you offer?","Opening hours","Which city are you in?","Emergency"];
   var state;
-  function resetState(){state={name:null,phone:null,area:null,when:null,service:null,flow:null,step:null,pending:null,last:"",unknown:0,booked:false};}
+  function resetState(){state={name:null,phone:null,area:null,when:null,service:null,flow:null,step:null,pending:null,last:"",lastReply:"",lastTopic:null,unknown:0,booked:false,variant:0};}
   resetState();
   var qchips=document.getElementById("qchips");
   function setChips(list){
@@ -554,10 +579,18 @@
       qchips.appendChild(b);
     });
   }
-  function pick(arr){ /* never repeat the same line twice in a row */
-    var opts=arr.filter(function(x){return x!==state.last;});
-    var r=opts[Math.floor(Math.random()*opts.length)]||arr[0];
+  function pick(arr){
+    var opts=arr.filter(function(x){return x!==state.lastReply&&x!==state.last;});
+    var r=opts.length?opts[state.variant++%opts.length]:arr[0];
     state.last=r;return r;
+  }
+  function ensureDifferent(reply){
+    if(reply&&reply===state.lastReply){
+      var tails=[" Anything else I can help with?"," Want me to book you in, or check a price?"," Just ask if you'd like the next step."];
+      reply=reply+tails[state.variant++%tails.length];
+    }
+    if(reply)state.lastReply=reply;
+    return reply;
   }
   function firstName(){return state.name?state.name.split(" ")[0]:null;}
   function hi(){var n=firstName();return n?(" "+n):"";}
@@ -572,8 +605,8 @@
     return null;
   }
   function startBooking(service){
-    state.flow="book";state.step="name";if(service)state.service=service;
-    setChips([]);
+    state.flow="book";state.step="name";if(state.booked){state.name=null;state.phone=null;state.area=null;state.when=null;state.booked=false;}if(service)state.service=service;
+    state.lastTopic="booking";setChips([]);
     return pick([
       "Great"+hi()+", let's get you booked in"+(state.service?(" for "+state.service):"")+". First, what's your name?",
       "Perfect, I can book that right here by text. What's your name?"
@@ -586,24 +619,25 @@
     }
     if(state.step==="name"){
       var nm=text.replace(/^(my name is|i am|i'm|its|it's)\s+/i,"").replace(/[^a-zA-Z' -]/g,"").trim();
-      if(nm.length<2)return "Sorry, I didn't catch that — what's your name?";
+      if(nm.length<2||/^(yes|no|ok|hi|hello|book|price)$/i.test(nm))return pick(["Sorry, I didn't catch that — what's your name?","Could you send your name once more so I book it correctly?"]);
       state.name=nm.split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1);}).join(" ");
       state.step="phone";
       return "Thanks, "+firstName()+". What's the best mobile number for updates and reminders?";
     }
     if(state.step==="phone"){
       var digits=text.replace(/\D/g,"");
-      if(digits.length<7)return "That number looks a bit short — could you check it and send it again? We only use it for your booking updates.";
-      state.phone=text.trim();state.step="area";
-      setChips([]);
+      if(digits.length<7||digits.length>15)return pick(["That number looks a bit short — could you check it and send it again? We only use it for your booking updates.","Hmm, that doesn't look like a full mobile number. Could you resend it with the area code?"]);
+      state.phone=text.trim();state.step="area";setChips([]);
       return "Got it. And what's your address or area, so we can plan the "+extra().visit+"?";
     }
     if(state.step==="area"){
+      if(text.trim().length<3)return pick(["Could you send your address or area once more, so we can plan the "+extra().visit+"?","Just your street or area is fine — where should we come?"]);
       state.area=text.trim();state.step="when";
       setChips(["Tomorrow morning","Tomorrow afternoon","Today if possible","Saturday morning"]);
       return "Thanks. When suits you best — today, tomorrow morning, or another day?";
     }
     if(state.step==="when"){
+      if(text.trim().length<3||isGibberish(text," "+text.toLowerCase()+" "))return pick(["What day and time suits you — today, tomorrow morning, or Saturday?","Sorry, I didn't catch that time. Today, tomorrow morning, or another day?"]);
       state.when=text.trim();state.flow=null;state.step=null;state.booked=true;
       setChips(["Opening hours","How do I pay?","Thanks!"]);
       setTimeout(function(){addMsg("sys good","Booking confirmed — owner alerted instantly");},1400);
@@ -611,66 +645,218 @@
     }
     state.flow=null;return null;
   }
-  function engineReply(raw){
-    var p=preset(),x=extra(),biz=bizName(),t=" "+raw.toLowerCase().replace(/[’]/g,"'")+" ";
+  function isGibberish(raw,t){
+    var letters=raw.replace(/[^a-z]/gi,"");
+    if(!letters)return false;
+    if(/(.)\1{4,}/.test(letters.toLowerCase()))return true;
+    if(/\b(asdf|qwer|zxcv|hjkl|qwerty|asdfgh|lkjh|poiuy)\w*\b/.test(t))return true;
+    var toks=t.trim().split(/\s+/).filter(function(w){return /^[a-z]{5,}$/.test(w);});
+    if(toks.length&&toks.every(function(w){return !/[aeiou]/.test(w);} ))return true;
+    return false;
+  }
+
+  /* Normalise slang, typos and Roman Urdu/Hindi-English so real-world typing still matches */
+  function normalize(raw){
+    var t=" "+String(raw||"").toLowerCase().replace(/[\u2019]/g,"'")+" ";
+    var map=[
+      [/\b(assalam o alaikum|assalamualaikum|salam|namaste|yo|hiya|heyy+|hii+)\b/g," hi "],
+      [/\b(shukriya|shukria|meherbani)\b/g," thanks "],
+      [/\b(allah hafiz|khuda hafiz|alvida)\b/g," bye "],
+      [/\b(kya|kia) (kya )?(kaam|kam|services?) (karte|karty) ho\b/g," what services do you offer "],
+      [/\bservices? batao\b/g," what services do you offer "],
+      [/\bwhat do u do\b/g," what services do you offer "],
+      [/\b(charges?|rate list|rates? batao|price batao|kitne (ke|ka|ki)|kitna lagega|paisa kitna)\b/g," how much price "],
+      [/\b(hw|how) (much|mch)\b/g," how much "],
+      [/\b(blokd|blockd|bloked|band) (drain|nali)\b/g," drain unblocking "],
+      [/\b(drain|nali) (ki|ka) price\b/g," drain price "],
+      [/\b(book karna hai|booking karni hai|appointment chahiye|book karo|aa jana|aa jao)\b/g," book appointment "],
+      
+      [/\bkal\b/g," tomorrow "],
+      [/\b(aaj aa sakte ho|aaj aana hai)\b/g," same day come today "],
+      [/\bkal subah\b/g," tomorrow morning "],
+      [/\baaj\b/g," today "],
+      [/\btiming kya hai\b/g," opening hours "],
+      [/\bkab khulte ho\b/g," opening hours "],
+      [/\bweekend par\b/g," weekend open "],
+      [/\b(sunday|itwar) (open|khula|khule)\b/g," sunday open "],
+      [/\bkis area me aate ho\b/g," what areas do you cover "],
+      [/\baddress kahan hai\b/g," address city "],
+      [/\blocation bhejo\b/g," location address "],
+      [/\b(license|licence) hai\b/g," licensed insured "],
+      [/\bjob chahiye\b/g," hiring job opening "],
+      [/\bshikayat\b/g," complaint "],
+      [/\binsaan se baat\b/g," talk to real person "],
+      [/\bowner kaun hai\b/g," who is the owner "],
+      [/\bkitne saal se\b/g," how many years experience "],
+      [/\bkab aao ge\b/g," waiting when will you come "],
+      [/\bkitni dair lagegi\b/g," waiting how long until "],
+      [/\babhi tak nahi aye\b/g," waiting still not arrived "],
+      [/\bwait kar raha\b/g," waiting "],
+      [/\bpani bhar gaya\b/g," flooding emergency "],
+      [/\bbohat urgent\b/g," urgent emergency "],
+      [/\b(urdu|hindi) me baat\b/g," speak urdu language "],
+      [/\bcard chalega\b/g," pay card "],
+      [/\bpayment kaise\b/g," payment pay "],
+      [/\bguarantee milti hai\b/g," guarantee warranty "],
+      [/\bdo u\b/g," do you "],
+      [/\bu\b/g," you "],
+      [/\bplz\b/g," please "],
+      [/\bthx\b/g," thanks "],
+      [/\bappt\b/g," appointment "],
+      [/\bmsg\b/g," message "]
+    ];
+    map.forEach(function(pair){t=t.replace(pair[0],pair[1]);});
+    return t;
+  }
+  function hasIntent(t){ t=normalize(t);
+    return /(city|town|where|located|based|address|robot|bot|owner|price|cost|how much|book|appointment|hours|open|weekend|sunday|saturday|service|emergency|urgent|waiting|how long|discount|offer|free estimate|same.?day|parking|language|insurance|membership|gift card|pay|card|warranty|guarantee|review|insured|area|cover)/.test(t);
+  }
+  function answerOne(raw){
+    var p=preset(),x=extra(),biz=bizName(),t=normalize(raw);
     function has(re){return re.test(t);}
-    if(state.flow==="book"&&!/\b(reschedule|complaint|unhappy|talk to|speak to)\b/.test(t)){var r=bookingStep(raw,t);if(r)return r;}
-    if(state.flow==="book"){state.flow=null;state.step=null;}
-    /* emergency first, always */
+    /* emoji-only / symbols */
+    if(!/[a-z0-9]/i.test(raw)){
+      setChips(DEFAULT_CHIPS);
+      return pick(["Got your message"+hi()+"! What can "+biz+" help with — a price, a booking, or something urgent?",
+                   "Thanks for messaging "+biz+"! Tell me what you need and I'll sort it here by text."]);
+    }
+    if(isGibberish(raw,t)){
+      setChips(DEFAULT_CHIPS);
+      return pick(["Sorry"+hi()+", I didn't quite catch that. Could you type it again in words — for example what you need done and your area?",
+                   "That came through a bit scrambled. Try again in a short sentence and I'll help straight away."]);
+    }
+    /* sales spam */
+    if(has(/\b(seo|backlinks?|guest posts?|buy followers|crypto|investment opportunity|web design services|marketing services|lead generation|rank your|google ranking service)\b/)){
+      state.lastTopic="spam";setChips(DEFAULT_CHIPS);
+      return pick(["Thanks, but we're not looking for that right now. If you ever need "+p.trade+" help yourself, "+biz+" is happy to assist!",
+                   "Appreciate the message — we don't buy services by text. Customers needing "+p.trade+" help are always welcome here though."]);
+    }
+    if(has(/\b(careers?|vacanc|hiring|job opening|work for you|send (my|a) (cv|resume)|apply for)\b/)){
+      state.lastTopic="careers";setChips(["Talk to someone","What services do you offer?"]);
+      return "Thanks for your interest in joining "+biz+"! Send your CV and experience by email and "+x.owner+" reviews applications personally. Is there anything about our services I can help with meanwhile?";
+    }
+    if(has(/\b(partnership|partner with|franchise|wholesale|supplier|vendor|collaborate|collaboration)\b/)){
+      state.lastTopic="partnership";setChips(["Talk to someone","Opening hours"]);
+      return "Thanks for reaching out about working with "+biz+". I've passed that to "+x.owner+", who handles partnerships personally and will reply here. Anything customer-related I can answer now?";
+    }
+    /* who / robot — honest, builds trust */
+    if(has(/\b(robot|bot|automated|artificial|chatbot)\b/)||has(/who are you|your name|are you (a )?(human|real|person|machine|ai)\b|is this (a )?(human|robot|bot|real)/)){
+      state.lastTopic="identity";setChips(["Book a visit","Talk to someone","What services do you offer?"]);
+      return pick([
+        "Good question — I'm the automated assistant for "+biz+". I answer instantly day and night, and "+x.owner+" and the team see every message and step in personally whenever needed. What can we help with?",
+        "I'm the automated assistant for "+biz+" — not a person, but the team reads everything here and replies personally when it matters. Ask me about prices, booking or hours."
+      ]);
+    }
+    if(has(/who owns|owner'?s name|name of (the )?owner|who is the owner|who runs/)){
+      state.lastTopic="owner";setChips(["Book a visit","Talk to someone"]);
+      return biz+" is owner-led by "+x.owner+", who's been doing this for "+x.years+". Want me to pass "+x.owner+" a message, or book you in?";
+    }
+    if(has(/how long (have you|has|in business|established)|since when|founded|established|years (of )?experience|how many years/)){
+      state.lastTopic="years";setChips(["Book a visit","Get a price"]);
+      return biz+" has been serving "+x.region+" for "+x.years+" — "+x.trust+". Would you like a price or a booking?";
+    }
+    if(has(/how long (does|will|would) (it|that|the|a|an|my)/)||has(/\bduration\b/)){
+      state.lastTopic="duration";setChips(["Book a visit","Get a price"]);
+      var svcD=serviceMatch(t);
+      return "Most "+(svcD?svcD[0]:"jobs")+" take about 1–2 hours once we're with you"+hi()+", and we'll confirm timing when we book. Shall I get you in the diary?";
+    }
+    /* city / location — the reported failure */
+    if(has(/\b(city|town|based|located|location|address|head office|branch|premises)\b/)||has(/where are you|where is (your|the) (shop|office|business)|which (city|town|area)|what (city|town)|from where/)){
+      if(has(/where is (my|the) (technician|engineer|driver|plumber|team)|where are (they|you) now/)&&state.booked){
+        /* fall through to waiting below */
+      }else{
+        state.lastTopic="city";setChips(["Book a visit","What areas do you cover?","Opening hours"]);
+        return pick([
+          "We're based in "+x.city+" — "+x.addressArea+" — and we cover "+x.neighborhoods+". Are you in that area? I can book you in right here.",
+          biz+" is based in "+x.city+" ("+x.addressArea+") and serves "+x.region+", including "+x.neighborhoods+". What do you need help with?"
+        ]);
+      }
+    }
+    /* emergency */
     if(has(/\b(emergency|urgent|urgently|burst|flooding|flood|gas smell|no heat|no water|severe pain|swelling|asap)\b/)||has(/help (me )?now|right now/)){
-      state.pending="book";setChips(["Book a visit","Talk to someone"]);
+      state.lastTopic="emergency";state.pending="book";setChips(["Book a visit","Talk to someone"]);
       return p.emergReply+" — "+biz;
     }
     /* waiting / ETA */
-    if(has(/\b(waiting|wait|how long|eta|arrive|arrival|still not|late|delayed)\b/)||has(/when will (you|he|she|they|someone)/)){
-      state.pending="callback";setChips(["Yes, text me updates","Talk to someone","Book a visit"]);
+    if(has(/\b(waiting|wait|eta|arrive|arrival|still not|late|delayed)\b/)||has(/when will (you|he|she|they|someone)|where is (my|the) (technician|engineer|driver|plumber|team)|how long (until|before|more)/)){
+      state.lastTopic="waiting";state.pending="callback";setChips(["Yes, text me updates","Talk to someone","Book a visit"]);
       return pick([
         "I'm really sorry you're waiting"+hi()+" — that's not the experience we want. You're next on the list and we're aiming to be with you within 30–45 minutes. Shall I text you an update the moment we're on our way?",
         "Sorry for the wait"+hi()+", and thanks for your patience. I've flagged this to the team at "+biz+" right now. Current estimate is 30–45 minutes — want a text as soon as we're heading to you?"
       ]);
     }
-    /* cancel / reschedule */
     if(has(/\b(cancel|reschedule|rearrange|move my|change my|postpone)\b/)){
-      state.pending="book";setChips(["Tomorrow morning","Tomorrow afternoon","Saturday morning"]);
+      state.lastTopic="reschedule";state.pending="book";setChips(["Tomorrow morning","Tomorrow afternoon","Saturday morning"]);
       return "Of course"+hi()+", no problem at all — there's no fee to change. What day and time would suit you better? I'll move it straight away.";
     }
-    /* complaint */
-    if(has(/\b(complaint|complain|unhappy|terrible|awful|bad job|not happy|disappointed|refund|rude|broke|damaged)\b/)){
-      setChips(["Talk to someone","Book a visit"]);
-      return "I'm very sorry to hear that"+hi()+" — that's not the standard we hold ourselves to at "+biz+". I've passed this straight to the owner, who'll contact you personally within the hour to put it right. Could you tell me briefly what happened?";
+    if(has(/\b(complaint|complain|unhappy|terrible|awful|bad job|not happy|disappointed|refund|rude|damaged)\b/)){
+      state.lastTopic="complaint";setChips(["Talk to someone","Book a visit"]);
+      return "I'm very sorry to hear that"+hi()+" — that's not the standard we hold ourselves to at "+biz+". I've passed this straight to "+x.owner+", who'll contact you personally within the hour to put it right. Could you tell me briefly what happened?";
     }
-    /* human */
-    if(has(/\b(human|real person|talk to|speak to|call me|phone me|someone|owner|manager)\b/)){
-      state.pending="callback";setChips(["Yes, call me back","Book a visit"]);
+    if(has(/\b(human|real person|talk to|speak to|call me|phone me|manager)\b/)||has(/talk to (the )?owner/)){
+      state.lastTopic="human";state.pending="callback";setChips(["Yes, call me back","Book a visit"]);
       return "Of course — I've alerted the team at "+biz+" and someone will call you back shortly. Is the number you're texting from the best one to reach you on?";
     }
-    /* payment */
-    if(has(/\b(pay|payment|card|cash|bank transfer|invoice|finance|insurance|deposit)\b/)){
-      setChips(["Book a visit","Get a price"]);
+    if(has(/free (estimate|quote|consultation|check)/)||has(/\b(estimate|quotation)\b/)&&has(/\bfree\b/)){
+      state.lastTopic="estimate";state.pending="book";setChips(["Book a visit","Get a price"]);
+      return "Good news"+hi()+" — "+x.freeEstimate+". Want me to book your free estimate now?";
+    }
+    if(has(/\b(discount|discounts|promo|promotion|coupon|deal|deals|specials?|cheaper)\b/)||has(/any offers|special offer|offers (available|on|running)/)){
+      state.lastTopic="discount";state.pending="book";setChips(["Book a visit","Get a price"]);
+      return "Yes — right now we have "+x.discount+". Shall I book you in while it's on?";
+    }
+    if(has(/same.?day|today'?s (appointment|slot|visit)|come today|seen today|fit me in today/)){
+      state.lastTopic="sameday";state.pending="book";setChips(["Book a visit","Emergency"]);
+      return "For same-day: "+x.sameDay+". Tell me what you need and your area, and I'll grab the soonest slot for you.";
+    }
+    if(has(/\b(weekend|weekends|saturday|sunday|sundays)\b/)&&has(/\b(open|work|available|appointment|book|come|do you)\b/)){
+      state.lastTopic="weekend";state.pending="book";setChips(["Book a visit","Opening hours"]);
+      return "At weekends: "+x.weekend+". Our regular hours are "+x.hours+". Want me to book a weekend slot?";
+    }
+    if(has(/\b(parking|park my|where (can|do) i park)\b/)){
+      state.lastTopic="parking";setChips(["Book a visit","Which city are you in?"]);
+      return "Parking: "+x.parking+". Anything else before booking?";
+    }
+    if(has(/\b(language|languages|spanish|urdu|hindi|arabic|polish|speak)\b/)&&has(/\b(speak|language|spanish|urdu|hindi|arabic|polish)\b/)){
+      state.lastTopic="languages";setChips(["Book a visit","Talk to someone"]);
+      return "We speak "+x.languages+" at "+biz+". Just message in whichever you're comfortable with.";
+    }
+    if(has(/insurance/)&&has(/\b(claim|cover|covered|pay|policy)\b/)||has(/home warranty/)){
+      state.lastTopic="insurance";setChips(["Book a visit","Talk to someone"]);
+      return "We can help with insurance paperwork"+hi()+" — we provide itemised invoices and photos insurers usually ask for, and confirm costs before work starts. Tell me what happened and I'll get the team on it.";
+    }
+    if(has(/\b(membership|maintenance plan|service plan|care plan|subscription|club)\b/)){
+      state.lastTopic="membership";state.pending="book";setChips(["Book a visit","Get a price"]);
+      return "Yes — we offer "+x.membership+". Want details, or shall I book a first "+x.visit+"?";
+    }
+    if(has(/gift cards?|gift vouchers?|voucher/)){
+      state.lastTopic="giftcard";setChips(["Book a visit","Talk to someone"]);
+      return "Gift cards: "+x.giftCards+". Tell me the amount and who it's for, and the team will arrange it by text.";
+    }
+    if(has(/\b(pay|payment|card|cash|bank transfer|invoice|finance|deposit)\b/)){
+      state.lastTopic="payment";setChips(["Book a visit","Get a price"]);
       return "We accept "+x.payment+". Anything else you'd like to know before booking?";
     }
-    /* warranty */
     if(has(/\b(warranty|guarantee|guaranteed|covered if)\b/)){
-      setChips(["Book a visit","Get a price"]);
+      state.lastTopic="warranty";setChips(["Book a visit","Get a price"]);
       return "Yes — every job at "+biz+" comes with "+x.warranty+". Want me to book you in?";
     }
-    /* reviews / trust */
-    if(has(/\b(review|reviews|rating|rated|stars|trusted|trust|licensed|licenced|insured|insurance|experienced|experience|qualified|certified)\b/)){
-      setChips(["Book a visit","What services do you offer?"]);
-      return biz+" is "+x.trust+". Happy customers are how we get most of our work. Would you like to book, or hear about our services first?";
+    if(has(/\b(review|reviews|rating|rated|stars|trusted|trust|licensed|licenced|insured|experienced|qualified|certified)\b/)){
+      state.lastTopic="trust";setChips(["Book a visit","What services do you offer?"]);
+      return biz+" is "+x.trust+", serving "+x.city+" for "+x.years+". Would you like to book, or hear about our services first?";
     }
-    /* services / what do you do */
     var svc=serviceMatch(t);
     if(has(/what (do you do|services|work)|services (do you|you) (offer|do)|what can you do|do you (do|offer|fix|repair|handle)|your services|list of/)){
+      state.lastTopic="services";
       if(svc&&has(/do you/)){
         state.service=svc[0];state.pending="book";setChips(["Book a visit","Get a price"]);
         return "Yes, we do "+svc[0]+" — "+svc[1]+", with a firm price confirmed before we start. Want me to book you in?";
       }
       setChips(["Book a visit","Get a price","Opening hours"]);
-      return "At "+biz+" we offer: "+x.services.map(function(s){return s[0];}).join(", ")+". Which of those do you need? I can give you a price or book you straight in.";
+      return "At "+biz+" in "+x.city+" we offer: "+x.services.map(function(s){return s[0];}).join(", ")+". Which of those do you need? I can give you a price or book you straight in.";
     }
-    /* price */
-    if(has(/\b(price|prices|cost|charge|how much|quote|estimate|fee|fees|rate|rates)\b/)||/[$£]/.test(t)){
+    if(has(/\b(price|prices|cost|charge|how much|quote|fee|fees|rate|rates)\b/)||/[$£]/.test(t)){
+      state.lastTopic="price";
       if(svc){
         state.service=svc[0];state.pending="book";setChips(["Book a visit","What services do you offer?"]);
         return "For "+svc[0]+" it's "+svc[1]+" — and we always confirm the firm price before any work starts, no surprises. Shall I book you in?";
@@ -678,21 +864,17 @@
       state.pending="book";setChips(["Book a visit","What services do you offer?"]);
       return p.priceReply;
     }
-    /* hours */
     if(has(/\b(hours|open|close|closed|opening times)\b/)||has(/what time (do|are)/)){
-      setChips(["Book a visit","Emergency"]);
-      return "We're open "+x.hours+" — but this text line is answered 24/7, so you can reach "+biz+" here any time. What do you need help with?";
+      state.lastTopic="hours";setChips(["Book a visit","Emergency"]);
+      return "We're open "+x.hours+" in "+x.city+" — but this text line is answered 24/7, so you can reach "+biz+" here any time. What do you need help with?";
     }
-    /* booking */
-    if(has(/\b(book|booking|appointment|schedule|visit|slot|available|availability|openings|come out|come over)\b/)||has(/can (i|you) (book|come)|tomorrow|today|saturday|sunday/)){
+    if(has(/\b(area|areas|cover|coverage|near me|postcode|zip|come to|travel to|serve)\b/)){
+      state.lastTopic="area";setChips(["Book a visit","Get a price"]);
+      return "We're based in "+x.city+" and cover "+x.neighborhoods+" ("+x.area+"). Tell me your town and what you need, and I'll confirm straight away.";
+    }
+    if(has(/\b(book|booking|appointment|schedule|visit|slot|available|availability|openings|come out|come over)\b/)){
       return startBooking(svc?svc[0]:null);
     }
-    /* location / area */
-    if(has(/\b(where|located|location|address|area|areas|cover|coverage|near me|postcode|zip)\b/)){
-      setChips(["Book a visit","Get a price"]);
-      return "We cover customers "+x.area+". Tell me your town and what you need, and I'll confirm straight away — or I can book you in now if you'd like.";
-    }
-    /* yes / no confirmations, using context */
     if(has(/^\s*(yes|yeah|yep|sure|ok|okay|please do|sounds good|go ahead|perfect)\b/)){
       if(state.pending==="book"){state.pending=null;return startBooking(state.service);}
       if(state.pending==="callback"){state.pending=null;setChips(["Book a visit","Opening hours"]);
@@ -706,31 +888,97 @@
       return pick(["No problem at all"+hi()+". This line is answered day and night, so just text whenever you're ready.",
                    "That's fine — no pressure. Anything else I can answer for you?"]);
     }
-    /* thanks / bye */
-    if(has(/\b(thank|thanks|thank you|great|brilliant|lovely)\b/)){
-      setChips(["Book a visit","Opening hours"]);
+    if(has(/\b(thank|thanks|thank you|brilliant|lovely)\b/)){
+      state.lastTopic="thanks";setChips(["Book a visit","Opening hours"]);
       return pick(["You're very welcome"+hi()+"! Anything else you need from "+biz+", just text here — day or night.",
-                   "Any time"+hi()+" — thanks for choosing "+biz+". We're here whenever you need us."]);
+                   "Any time"+hi()+" — thanks for choosing "+biz+" in "+x.city+". We're here whenever you need us."]);
     }
     if(has(/\b(bye|goodbye|see you|that's all|that is all)\b/)){
-      return "Goodbye"+hi()+", and thanks for messaging "+biz+". Text us any time — we reply in under a minute, day or night.";
+      state.lastTopic="bye";
+      return pick(["Goodbye"+hi()+", and thanks for messaging "+biz+". Text us any time — we reply in under a minute, day or night.",
+                   "Take care"+hi()+"! "+biz+" is here 24/7 on this number whenever you need us."]);
     }
-    /* greeting */
-    if(has(/\b(hi|hello|hey|good morning|good afternoon|good evening)\b/)){
-      setChips(DEFAULT_CHIPS);
-      return pick(["Hi"+hi()+", thanks for messaging "+biz+"! What can we help with — a price, a booking, or something urgent?",
-                   "Hello"+hi()+"! You're through to "+biz+". Ask me about services, prices or booking — or tell me what's wrong and I'll help."]);
+    /* greeting ONLY when it really is just a greeting */
+    var stripped=t.trim().replace(/\s+/g," ").replace(/[!.,?\s]+$/,"");
+    if(/^(hi|hello|hey|hiya|good morning|good afternoon|good evening)( there| team| bhai| sir| madam)?$/.test(stripped)){
+      state.lastTopic="greeting";setChips(DEFAULT_CHIPS);
+      return pick(["Hi"+hi()+", thanks for messaging "+biz+" in "+x.city+"! What can we help with — a price, a booking, or something urgent?",
+                   "Hello"+hi()+"! You're through to "+biz+". Ask me about services, prices, our city or booking — or tell me what's wrong and I'll help."]);
     }
-    /* unknown: clarify, rotate, never repeat */
-    state.unknown++;
-    setChips(DEFAULT_CHIPS);
+    state.unknown++;state.lastTopic="unknown";setChips(DEFAULT_CHIPS);
     var unknowns=[
-      "Thanks for messaging "+biz+hi()+" — I want to make sure I help with the right thing. Is this about a price, booking a "+x.visit+", our services, or something urgent?",
+      "Thanks for messaging "+biz+hi()+" — I want to make sure I help with the right thing. Is this about a price, booking a "+x.visit+", our services in "+x.city+", or something urgent?",
       "Got it — could you tell me a little more? For example, what do you need done, and roughly where are you? Then I can price it or book you in.",
-      "I've passed that to the team at "+biz+" and they'll reply personally within the hour. Meanwhile, is there anything I can answer now — prices, hours, or booking you in?"
+      "I've passed that to the team at "+biz+" and they'll reply personally within the hour. Meanwhile, tap a button below or ask about prices, hours, or booking.",
+      "I don't want to guess wrong"+hi()+". Are you asking about a service, a price, opening hours, or booking? One short line is plenty."
     ];
     return unknowns[(state.unknown-1)%unknowns.length];
   }
+  function engineReply(raw){
+    raw=String(raw||"");
+    var t=normalize(raw);
+    /* booking flow: answer side-questions, then resume */
+    if(state.flow==="book"){
+      if(/\b(reschedule|complaint|unhappy|talk to|speak to)\b/.test(t)){state.flow=null;state.step=null;}
+      else if(hasIntent(t)&&/\?/.test(raw)&&state.step!=="when"){
+        var side=answerOne(raw);
+        var prompt=state.step==="name"?" Back to your booking — what's your name?":state.step==="phone"?" Back to your booking — what's your mobile number?":" Back to your booking — what's your address or area?";
+        return ensureDifferent(side+prompt);
+      }else{
+        var r=bookingStep(raw,t);if(r)return ensureDifferent(r);
+      }
+    }
+    /* follow-ups: "and what about...?" */
+    var fu=raw.match(/^\s*(and\s+)?(what about|how about|and for)\s+(.+?)\??\s*$/i);
+    if(fu){
+      var rest=fu[3].trim();
+      if(/^(that|it|this|the price|price|pricing)$/i.test(rest)){
+        if(state.service)return ensureDifferent(answerOne("how much for "+state.service+"?"));
+        return ensureDifferent(answerOne("how much do you charge?"));
+      }
+      var svcF=serviceMatch(" "+rest.toLowerCase()+" ");
+      if(svcF&&!hasIntent(" "+rest.toLowerCase()+" "))return ensureDifferent(answerOne("how much for "+svcF[0]+"?"));
+      return ensureDifferent(answerOne(rest));
+    }
+    if(/^\s*and\b/i.test(raw)&&hasIntent(t)){
+      return ensureDifferent(answerOne(raw.replace(/^\s*and\s+/i,"")));
+    }
+    /* multiple questions in one message: answer each part */
+    var parts=raw.split(/\?+/).map(function(s){return s.trim();}).filter(function(s){return s.length>2;});
+    if(parts.length>=2){
+      var usable=parts.filter(function(s){return hasIntent(" "+s.toLowerCase()+" ");});
+      if(usable.length>=2){
+        var answers=usable.slice(0,3).map(function(s){return answerOne(s+"?");});
+        return ensureDifferent(answers.join(" Also — "));
+      }
+      if(usable.length===1&&/^(hi|hello|hey)\b/i.test(parts[0])){
+        return ensureDifferent("Hi"+hi()+"! "+answerOne(usable[0]+"?"));
+      }
+    }
+    var andParts=raw.split(/\s+and\s+/i);
+    if(andParts.length>=2&&andParts.slice(0,2).every(function(s){return hasIntent(" "+s.toLowerCase()+" ");})&&/(which|what|where|when|do you|are you|can you|how)/i.test(andParts[1])){
+      return ensureDifferent(andParts.slice(0,2).map(function(s){return answerOne(s.trim());}).join(" Also — "));
+    }
+    var also=raw.split(/\b(?:also|and also)\b/i);
+    if(also.length>=2&&also.every(function(s){return hasIntent(" "+s.toLowerCase()+" ");})){
+      return ensureDifferent(also.slice(0,2).map(function(s){return answerOne(s.trim());}).join(" Also — "));
+    }
+    /* very long messages */
+    if(raw.length>240||raw.split(/\s+/).length>45){
+      var ans=answerOne(raw);
+      if(state.lastTopic==="unknown"){
+        setChips(DEFAULT_CHIPS);
+        return ensureDifferent(pick([
+          "Thanks for the detail"+hi()+" — I've noted all of that for the team at "+bizName()+", and "+extra().owner+" will reply personally within the hour. In one line, is the main thing a booking, a price, or something urgent?",
+          "Got the full picture, thank you — that's passed to the team exactly as you wrote it. While they reply, shall I book you in or check a price?"
+        ]));
+      }
+      return ensureDifferent("Thanks for the detail — I've noted that for the team. "+ans);
+    }
+    return ensureDifferent(answerOne(raw));
+  }
+  window.__demoChat={reply:engineReply,reset:function(){resetState();setChips(DEFAULT_CHIPS);},
+    setTrade:function(v){typeSel.value=v;resetState();}};
   function customerSays(text){
     text=(text||"").trim();if(!text)return;
     runId++; /* stop any running scenario playback */

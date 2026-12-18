@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Never Miss a Job — AI Call Demo</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#0b1220;color:#e8eef7;line-height:1.55}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  header{text-align:center;margin-bottom:22px}
+  .brand{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#7fb0ff;font-weight:700}
+  h1{font-size:clamp(26px,4.5vw,40px);line-height:1.15;margin:10px 0}
+  .sub{color:#a9b8cf;max-width:640px;margin:0 auto}
+  .grid{display:grid;grid-template-columns:1fr 380px;gap:26px;align-items:start;margin-top:26px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .card{background:#121c30;border:1px solid #22345a;border-radius:16px;padding:20px}
+  .card h2{font-size:18px;margin-bottom:12px}
+  label{display:block;font-size:13px;color:#a9b8cf;margin:12px 0 5px}
+  input[type=text],select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #2c4470;background:#0d1626;color:#e8eef7;font:inherit;font-size:15px;min-height:44px}
+  .hint{font-size:13px;color:#8fa3c0;margin-top:12px}
+  .hint li{margin:4px 0 4px 18px}
+  .price{margin-top:16px;background:#0d2b1d;border:1px solid #1d5c3d;border-radius:12px;padding:14px;font-size:14px}
+  .price b{color:#5eeaa0}
+  /* Phone */
+  .phone{background:#05080f;border:1px solid #2c4470;border-radius:36px;padding:16px 14px 18px;box-shadow:0 24px 60px rgba(0,0,0,.5);position:sticky;top:16px}
+  .notch{width:110px;height:5px;background:#22345a;border-radius:3px;margin:2px auto 14px}
+  .caller{text-align:center;padding:6px 0 2px}
+  .avatar{width:74px;height:74px;border-radius:50%;margin:0 auto 10px;background:linear-gradient(135deg,#2f7bff,#19c37d);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#fff}
+  .caller .name{font-size:20px;font-weight:700}
+  .caller .status{color:#8fa3c0;font-size:14px;min-height:22px}
+  .timer{font-variant-numeric:tabular-nums;color:#5eeaa0;font-weight:700}
+  .wave{display:flex;gap:4px;justify-content:center;align-items:center;height:44px;margin:8px 0}
+  .wave span{width:5px;border-radius:3px;background:#2f7bff;height:8px;transition:height .15s}
+  .wave.on span{animation:bars .7s ease-in-out infinite alternate}
+  .wave span:nth-child(2n){animation-delay:.12s;background:#19c37d}
+  .wave span:nth-child(3n){animation-delay:.24s}
+  .wave span:nth-child(4n){animation-delay:.36s;background:#7fb0ff}
+  @keyframes bars{from{height:8px}to{height:38px}}
+  @media(prefers-reduced-motion:reduce){.wave.on span{animation:none;height:20px}}
+  .controls{display:flex;justify-content:center;gap:22px;margin:10px 0 4px}
+  .cbtn{width:62px;height:62px;border-radius:50%;border:none;cursor:pointer;font-size:13px;font-weight:700;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .cbtn .ic{font-size:22px;line-height:1}
+  .call{background:#19c37d}.call:hover{background:#15a96b}
+  .end{background:#e5484d}.end:hover{background:#c93a3f}
+  .mute{background:#22345a}.mute.active{background:#e8b93e;color:#111}
+  .cbtn:disabled{opacity:.35;cursor:not-allowed}
+  .transcript{margin-top:14px;background:#0d1626;border:1px solid #22345a;border-radius:14px;padding:12px;height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+  .bub{max-width:86%;padding:9px 12px;border-radius:14px;font-size:14px}
+  .bub.ai{background:#1b2c4d;align-self:flex-start;border-bottom-left-radius:4px}
+  .bub.me{background:#14532d;align-self:flex-end;border-bottom-right-radius:4px}
+  .bub .who{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:2px}
+  .sys{align-self:center;font-size:12px;color:#8fa3c0;background:#121c30;border:1px dashed #2c4470;padding:5px 10px;border-radius:99px;text-align:center}
+  .composer{display:flex;gap:8px;margin-top:10px}
+  .composer input{flex:1}
+  .composer button{border:none;border-radius:10px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px}
+  #micBtn{background:#22345a;color:#fff;font-size:18px}
+  #micBtn.listening{background:#e5484d}
+  #sendBtn{background:#2f7bff;color:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .chip{background:#121c30;border:1px solid #2c4470;color:#cfe0f7;border-radius:99px;padding:7px 12px;font-size:13px;cursor:pointer}
+  .chip:hover{border-color:#2f7bff}
+  /* Order sheet */
+  #sheet{display:none;margin-top:26px;background:#f7fafc;color:#14213a;border-radius:16px;padding:22px}
+  #sheet h2{font-size:20px}
+  #sheet .tag{display:inline-block;background:#dcf5e8;color:#0d6b3f;font-size:12px;font-weight:800;letter-spacing:.05em;padding:4px 10px;border-radius:99px;margin-bottom:10px}
+  #sheet table{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}
+  #sheet td{padding:10px 8px;border-bottom:1px solid #dde6f0;vertical-align:top}
+  #sheet td:first-child{font-weight:700;width:38%;color:#41597d}
+  #sheet .foot{font-size:13px;color:#5b6f8c;margin-top:12px}
+  footer{text-align:center;color:#8fa3c0;font-size:13px;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Never Miss a Job</div>
+    <h1>Your phone, answered. Every call, every hour.</h1>
+    <p class="sub">Try the AI receptionist exactly as your customers will hear it. Put in your business name, tap Call, and speak or type — she will answer, help, and take the booking.</p>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>1. Your business</h2>
+        <label for="bizName">Business name</label>
+        <input type="text" id="bizName" value="Summit Flow Plumbing" maxlength="60">
+        <label for="trade">Trade</label>
+        <select id="trade">
+          <option value="plumber">Plumber</option>
+          <option value="hvac">HVAC / Heating &amp; Cooling</option>
+          <option value="dentist">Dentist</option>
+          <option value="salon">Salon / Barber</option>
+        </select>
+        <div class="hint">
+          <p><b>2. Tap the green Call button</b> and talk like a customer. Try asking:</p>
+          <ul>
+            <li>"What services do you offer, and what do you charge?"</li>
+            <li>"Which city are you in? What are your opening hours?"</li>
+            <li>"I have an emergency — water is leaking everywhere."</li>
+            <li>"I want to book a visit." (she will take name, phone, address, time)</li>
+            <li>"I have been waiting, how long will it take?"</li>
+          </ul>
+          <p style="margin-top:10px">No microphone? No problem — type instead, she still answers out loud. Sound on for the full effect.</p>
+        </div>
+        <div class="price"><b>Talk to Abdul Ahad:</b> <a href="tel:+923496582610">0349 6582610</a> (WhatsApp available)</div>
+        <div class="price"><b>Voice add-on:</b> the call-answering receptionist can be added to your Never Miss a Job system ($250 setup + $100/month care). Every call ends with a tidy order sheet sent to you — name, number, address, job, time — so nothing is ever lost.</div>
+      </div>
+
+      <div id="sheet">
+        <span class="tag">ORDER SHEET — SENT TO OWNER</span>
+        <h2 id="sheetTitle">New booking</h2>
+        <table>
+          <tr><td>Business</td><td id="sBiz">—</td></tr>
+          <tr><td>Customer name</td><td id="sName">—</td></tr>
+          <tr><td>Phone</td><td id="sPhone">—</td></tr>
+          <tr><td>Address / area</td><td id="sAddr">—</td></tr>
+          <tr><td>Job / service</td><td id="sJob">—</td></tr>
+          <tr><td>Preferred time</td><td id="sTime">—</td></tr>
+          <tr><td>Call length</td><td id="sDur">—</td></tr>
+          <tr><td>Notes</td><td id="sNotes">—</td></tr>
+        </table>
+        <p class="foot">This is exactly what lands in your inbox / sheet after every call. You just turn up and do the job.</p>
+      </div>
+    </div>
+
+    <div class="phone" aria-label="Phone call demo">
+      <div class="notch"></div>
+      <div class="caller">
+        <div class="avatar" id="avatar">S</div>
+        <div class="name" id="callName">Summit Flow Plumbing</div>
+        <div class="status" id="callStatus">Ready to call</div>
+        <div class="timer" id="timer" hidden>00:00</div>
+      </div>
+      <div class="wave" id="wave" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="controls">
+        <button class="cbtn mute" id="muteBtn" disabled title="Mute her voice"><span class="ic">&#128263;</span>Mute</button>
+        <button class="cbtn call" id="callBtn" title="Start call"><span class="ic">&#128222;</span>Call</button>
+        <button class="cbtn end" id="endBtn" disabled title="End call"><span class="ic">&#128222;</span>End</button>
+      </div>
+      <div class="transcript" id="transcript" aria-live="polite">
+        <div class="sys">Transcript will appear here during the call</div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="composer">
+        <button id="micBtn" title="Speak" disabled>&#127908;</button>
+        <input type="text" id="typeBox" placeholder="…or type what the customer says" disabled maxlength="300">
+        <button id="sendBtn" disabled>Send</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>Never Miss a Job — by Abdul Ahad · Demo only: no real call is made, nothing is recorded or sent anywhere.</footer>
+</div>
+
+<script>
+"use strict";
+var PROFILES = {
+  plumber:{city:"Cleveland", areas:"Cleveland and nearby suburbs", hours:"Monday to Saturday, 7 in the morning to 7 in the evening, with 24-hour emergency cover",
+    services:[["blocked drain",99],["leak repair",149],["burst pipe",249],["water heater",399],["tap and toilet repair",89],["boiler service",129]],
+    jobWord:"visit", emergency:"Turn off the main water valve if you can, and I will get an emergency plumber to you as fast as possible."},
+  hvac:{city:"Columbus", areas:"Columbus and the surrounding areas", hours:"Monday to Saturday, 7 in the morning to 8 in the evening, with 24-hour emergency cover",
+    services:[["air conditioning diagnostic",129],["furnace repair",179],["no-heat callout",149],["full system service",119],["thermostat installation",99]],
+    jobWord:"visit", emergency:"Stay safe and keep the system switched off. I will get an emergency engineer to you as fast as possible."},
+  dentist:{city:"Austin", areas:"Austin and nearby neighbourhoods", hours:"Monday to Friday, 8 in the morning to 6 in the evening, and Saturday mornings",
+    services:[["check-up and clean",89],["toothache appointment",79],["filling",159],["whitening",249],["emergency appointment",99]],
+    jobWord:"appointment", emergency:"Take a painkiller if you can and keep the area clean. I will get you the earliest emergency appointment."},
+  salon:{city:"Manchester", areas:"Manchester city centre and nearby areas", hours:"Tuesday to Saturday, 9 in the morning to 7 in the evening",
+    services:[["cut and finish",45],["cut and colour",85],["beard trim",25],["balayage",120],["kids cut",30]],
+    jobWord:"appointment", emergency:"Do not worry, we will sort it out for you. I will find you the earliest slot today."}
+};
+var $ = function(id){ return document.getElementById(id); };
+var state = { inCall:false, muted:false, seconds:0, timerInt:null, step:null, data:{}, lastReply:"", unknownIx:0, notes:[] };
+
+function biz(){ return ($("bizName").value || "Your Business").trim(); }
+function prof(){ return PROFILES[$("trade").value]; }
+function money(n){ return "$" + n; }
+
+function syncName(){
+  $("callName").textContent = biz();
+  $("avatar").textContent = (biz()[0] || "S").toUpperCase();
+}
+$("bizName").addEventListener("input", syncName);
+$("trade").addEventListener("change", syncName);
+syncName();
+
+/* ---------- Speech out ---------- */
+var voice = null;
+function pickVoice(){
+  if(!("speechSynthesis" in window)) return;
+  var vs = speechSynthesis.getVoices();
+  var female = ["zira","samantha","google uk english female","google us english","aria","jenny","emma","joanna","salli","female"];
+  for(var i=0;i<female.length;i++){
+    for(var j=0;j<vs.length;j++){
+      if(vs[j].name.toLowerCase().indexOf(female[i]) > -1 && vs[j].lang.indexOf("en") === 0){ voice = vs[j]; return; }
+    }
+  }
+  for(var k=0;k<vs.length;k++){ if(vs[k].lang.indexOf("en") === 0){ voice = vs[k]; return; } }
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+function speak(text){
+  addBubble("ai", text);
+  if(state.muted || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(text);
+  if(voice) u.voice = voice;
+  u.lang = "en-US"; u.rate = 1.0; u.pitch = 1.05;
+  u.onstart = function(){ $("wave").classList.add("on"); };
+  u.onend = u.onerror = function(){ $("wave").classList.remove("on"); };
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Transcript ---------- */
+function addBubble(who, text){
+  var d = document.createElement("div");
+  d.className = "bub " + who;
+  var w = document.createElement("span"); w.className = "who";
+  w.textContent = who === "ai" ? biz() + " receptionist" : "Customer";
+  d.appendChild(w);
+  d.appendChild(document.createTextNode(text));
+  $("transcript").appendChild(d);
+  $("transcript").scrollTop = $("transcript").scrollHeight;
+}
+function addSys(text){
+  var d = document.createElement("div"); d.className = "sys"; d.textContent = text;
+  $("transcript").appendChild(d);
+  $("transcript").scrollTop = $("transcript").scrollHeight;
+}
+
+/* ---------- Conversation engine ---------- */
+function serviceList(){
+  return prof().services.map(function(s){ return s[0] + " from " + money(s[1]); }).join(", ");
+}
+function findService(t){
+  var svcs = prof().services;
+  for(var i=0;i<svcs.length;i++){
+    var words = svcs[i][0].split(" ");
+    for(var j=0;j<words.length;j++){
+      if(words[j].length > 3 && t.indexOf(words[j]) > -1) return svcs[i];
+    }
+  }
+  return null;
+}
+function startBooking(job){
+  state.step = "name";
+  if(job) state.data.job = job;
+  return "Of course, I can book that for you right now. May I take your name first?";
+}
+function finishBooking(){
+  state.step = null;
+  var d = state.data;
+  showSheet();
+  return "All booked, " + d.name + ". You are in for " + d.time + " at " + d.address +
+    (d.job ? " for " + d.job : "") + ". We will text " + d.phone +
+    " a confirmation shortly, and the owner has your details on the order sheet below. Is there anything else I can help with?";
+}
+function bookingStep(t, raw){
+  var d = state.data;
+  if(/cancel|never ?mind|forget it/.test(t)){ state.step = null; return "No problem, I have cancelled that booking. Anything else I can help with?"; }
+  if(state.step === "name"){
+    d.name = raw.replace(/^(my name is|i am|i'm|this is)\s+/i,"").trim();
+    if(d.name.length < 2) return "Sorry, I did not catch that. What name shall I put on the booking?";
+    state.step = "phone";
+    return "Thank you, " + d.name + ". What is the best phone number for the confirmation text?";
+  }
+  if(state.step === "phone"){
+    var digits = raw.replace(/\D/g,"");
+    if(digits.length < 7) return "That number looks a little short. Could you say the full number, including the area code?";
+    d.phone = raw.trim();
+    state.step = "address";
+    return "Perfect. And what is the address, or the area, for the " + prof().jobWord + "?";
+  }
+  if(state.step === "address"){
+    d.address = raw.trim();
+    state.step = "time";
+    return "Thank you. What day and time suits you best? For example, tomorrow morning, or today at 4.";
+  }
+  if(state.step === "time"){
+    d.time = raw.trim();
+    if(!d.job) d.job = "General " + prof().jobWord;
+    return finishBooking();
+  }
+  return null;
+}
+function reply(raw){
+  var t = " " + raw.toLowerCase().trim() + " ";
+  var p = prof();
+  if(state.step){
+    var side = null;
+    if(/which city|where are you|your address/.test(t)) side = "We are based in " + p.city + ", covering " + p.areas + ". ";
+    else if(/opening hours|what time.*(open|close)|when.*open/.test(t)) side = "Our hours are " + p.hours + ". ";
+    if(side){
+      var need = {name:"May I take your name for the booking?", phone:"What is the best phone number for the confirmation?",
+                  address:"What is the address for the " + p.jobWord + "?", time:"What day and time suits you best?"}[state.step];
+      return side + need;
+    }
+    return bookingStep(t, raw);
+  }
+  if(/emergency|urgent|burst|flooding|leaking everywhere|no heat|no heating|severe pain|right now/.test(t)){
+    state.notes.push("Emergency call");
+    state.step = "name"; state.data.job = "Emergency callout";
+    return "I am sorry to hear that. " + p.emergency + " Let me take your details straight away. What is your name?";
+  }
+  if(/waiting|how long|when will (you|he|she|they) (come|arrive)|still not here|late/.test(t)){
+    return "I am really sorry you are waiting" + (state.data.name ? ", " + state.data.name : "") +
+      ". The team is on the way and should be with you within 30 to 45 minutes. Shall I text you updates until they arrive?";
+  }
+  if(/book|appointment|schedule|arrange a|come (out|over)|visit/.test(t)){
+    var svc = findService(t);
+    return startBooking(svc ? svc[0] : null);
+  }
+  if(/price|cost|charge|how much|quote|estimate/.test(t)){
+    var s2 = findService(t);
+    if(s2) return "For " + s2[0] + ", prices start from " + money(s2[1]) + ", confirmed before any work starts. Shall I book you in?";
+    return "Happy to help with prices. " + serviceList() + ". Which one do you need?";
+  }
+  if(/service|what do you do|offer|help with/.test(t)){
+    return "At " + biz() + " we offer " + serviceList() + ". Everything is confirmed with a fixed price before work starts. What do you need help with today?";
+  }
+  if(/which city|where are you|based|located|your address|area.*cover|cover.*area/.test(t)){
+    return "We are based in " + p.city + ", and we cover " + p.areas + ". Would you like me to book you in?";
+  }
+  if(/opening hours|what time.*(open|close)|when.*open|hours/.test(t)){
+    return "Our hours are " + p.hours + ". But I answer this phone 24 hours a day, so you can book any time.";
+  }
+  if(/robot|real person|human|are you ai|machine/.test(t)){
+    return "Good question. I am the automated receptionist for " + biz() + ", so no call is ever missed. The team reads every booking I take, and a real person will confirm with you by text.";
+  }
+  if(/pay|card|cash|payment/.test(t)){
+    return "We accept card and cash, and you only pay once the job is done and you are happy. Shall I book you in?";
+  }
+  if(/guarantee|warranty|insured|licensed|reviews|trust/.test(t)){
+    return "Yes, the team is fully insured, the work is guaranteed, and most of our customers come from recommendations. Would you like me to book you in?";
+  }
+  if(/complaint|unhappy|bad job|not happy|problem with/.test(t)){
+    state.notes.push("Complaint — owner to call back");
+    return "I am very sorry about that. I have flagged this for the owner personally, and they will call you back today to put it right. Can I take your name and number for that call?";
+  }
+  if(/reschedule|change my|move my/.test(t)){
+    return "Of course, I can move that for you. What day and time would suit you better?";
+  }
+  if(/^( hi| hello| hey| salam| assalam)[ .!]*$/.test(t)){
+    return "Hello, thanks for calling " + biz() + ". How can I help you today?";
+  }
+  if(/thank|great|perfect|brilliant/.test(t)){
+    return "You are very welcome. Thanks for calling " + biz() + " — we will take good care of you.";
+  }
+  if(/bye|goodbye|that'?s all|nothing else/.test(t)){
+    return "Thank you for calling " + biz() + ". Goodbye for now, and take care.";
+  }
+  if(/^\s*(yes|yeah|yep|ok|okay|sure|please)\s*[.!]?\s*$/.test(t)){
+    return startBooking(null);
+  }
+  var fallbacks = [
+    "I want to make sure I help with the right thing. Are you calling about a price, a booking, or an emergency?",
+    "Sorry, I did not quite catch that. I can help with services and prices, opening hours, or booking you in — which would you like?",
+    "Let me help you with that. Could you tell me a little more about what you need?",
+    "I have noted that for the team. In the meantime, shall I book you in, or would you like a price first?"
+  ];
+  var r = fallbacks[state.unknownIx % fallbacks.length];
+  state.unknownIx++;
+  return r;
+}
+function handleCustomer(raw){
+  raw = (raw || "").trim();
+  if(!raw || !state.inCall) return;
+  addBubble("me", raw);
+  $("wave").classList.add("on");
+  setTimeout(function(){
+    var r = reply(raw);
+    if(r === state.lastReply) r = r + " Anything else I can do for you?";
+    state.lastReply = r;
+    speak(r);
+    renderChips();
+  }, 550);
+}
+
+/* ---------- Chips ---------- */
+function renderChips(){
+  var chips = state.step
+    ? (state.step === "time" ? ["Tomorrow morning","Today at 4pm","Saturday 10am"] : [])
+    : ["What services do you offer?","How much do you charge?","Which city are you in?","I want to book a visit","It is an emergency","I have been waiting"];
+  var box = $("chips"); box.innerHTML = "";
+  chips.forEach(function(c){
+    var b = document.createElement("button"); b.className = "chip"; b.textContent = c;
+    b.onclick = function(){ handleCustomer(c); };
+    box.appendChild(b);
+  });
+}
+
+/* ---------- Order sheet ---------- */
+function fmtDur(s){ return Math.floor(s/60) + " min " + (s%60) + " sec"; }
+function showSheet(){
+  var d = state.data;
+  $("sheetTitle").textContent = "New booking — " + biz();
+  $("sBiz").textContent = biz() + " (" + p_label() + ")";
+  $("sName").textContent = d.name || "—";
+  $("sPhone").textContent = d.phone || "—";
+  $("sAddr").textContent = d.address || "—";
+  $("sJob").textContent = d.job || "—";
+  $("sTime").textContent = d.time || "—";
+  $("sDur").textContent = fmtDur(state.seconds);
+  $("sNotes").textContent = state.notes.length ? state.notes.join("; ") : "Booked by AI receptionist, confirmation text queued.";
+  $("sheet").style.display = "block";
+  $("sheet").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function p_label(){
+  return {plumber:"Plumber",hvac:"HVAC",dentist:"Dentist",salon:"Salon"}[$("trade").value];
+}
+
+/* ---------- Call controls ---------- */
+function fmtTimer(s){
+  var m = Math.floor(s/60), r = s%60;
+  return (m<10?"0":"") + m + ":" + (r<10?"0":"") + r;
+}
+function setCallUI(on){
+  $("callBtn").disabled = on;
+  $("endBtn").disabled = !on;
+  $("muteBtn").disabled = !on;
+  $("micBtn").disabled = !on;
+  $("typeBox").disabled = !on;
+  $("sendBtn").disabled = !on;
+  $("timer").hidden = !on;
+}
+$("callBtn").addEventListener("click", function(){
+  syncName();
+  state.inCall = true; state.seconds = 0; state.step = null; state.data = {}; state.notes = []; state.unknownIx = 0;
+  $("transcript").innerHTML = "";
+  $("sheet").style.display = "none";
+  setCallUI(true);
+  $("callStatus").textContent = "Ringing…";
+  addSys("Calling " + biz() + "…");
+  setTimeout(function(){
+    if(!state.inCall) return;
+    $("callStatus").textContent = "Connected — AI receptionist";
+    $("timer").textContent = "00:00";
+    state.timerInt = setInterval(function(){
+      state.seconds++;
+      $("timer").textContent = fmtTimer(state.seconds);
+    }, 1000);
+    speak("Hello, thank you for calling " + biz() + ". This is the reception team — how can I help you today?");
+    renderChips();
+  }, 1400);
+});
+$("endBtn").addEventListener("click", function(){
+  state.inCall = false;
+  clearInterval(state.timerInt);
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  $("wave").classList.remove("on");
+  $("callStatus").textContent = "Call ended · " + fmtTimer(state.seconds);
+  addSys("Call ended — " + fmtDur(state.seconds) + (state.data.name ? " · order sheet sent to owner" : ""));
+  $("chips").innerHTML = "";
+  setCallUI(false);
+  $("callBtn").disabled = false;
+});
+$("muteBtn").addEventListener("click", function(){
+  state.muted = !state.muted;
+  $("muteBtn").classList.toggle("active", state.muted);
+  $("muteBtn").innerHTML = state.muted ? "<span class='ic'>&#128263;</span>Unmute" : "<span class='ic'>&#128263;</span>Mute";
+  if(state.muted && "speechSynthesis" in window){ speechSynthesis.cancel(); $("wave").classList.remove("on"); }
+});
+
+/* ---------- Type + mic ---------- */
+$("sendBtn").addEventListener("click", function(){
+  handleCustomer($("typeBox").value);
+  $("typeBox").value = "";
+});
+$("typeBox").addEventListener("keydown", function(e){
+  if(e.key === "Enter"){ handleCustomer($("typeBox").value); $("typeBox").value = ""; }
+});
+var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+var rec = null;
+if(Rec){
+  rec = new Rec();
+  rec.lang = "en-US"; rec.interimResults = false; rec.maxAlternatives = 1;
+  rec.onresult = function(e){ handleCustomer(e.results[0][0].transcript); };
+  rec.onend = function(){ $("micBtn").classList.remove("listening"); };
+  rec.onerror = function(){
+    $("micBtn").classList.remove("listening");
+    addSys("Microphone not available — please type instead.");
+  };
+}
+$("micBtn").addEventListener("click", function(){
+  if(!rec){ addSys("Voice input is not supported in this browser — please type instead."); $("typeBox").focus(); return; }
+  if("speechSynthesis" in window) speechSynthesis.cancel();
+  try{ rec.start(); $("micBtn").classList.add("listening"); addSys("Listening… speak now"); }
+  catch(e){ addSys("Microphone busy — please type instead."); }
+});
+</script>
+</body>
+</html>
